@@ -1,0 +1,23 @@
+# Render Blueprint — ينشر خدمة Node على الخطة المجانية
+# البيانات والملفات تعيش في Supabase (Postgres + Storage)، لذلك لا حاجة لقرص دائم:
+# إعادة النشر أو إعادة التشغيل لا تمسح أي حساب أو ملف.
+# بعد إنشاء الـ Blueprint، املأ متغيرات البيئة في لوحة تحكم Render
+# (أو اضبطها قبل النشر من Environment → Add Environment Variable).
+services:
+  - type: web
+    name: nursing-platform-assiut
+    runtime: node
+    plan: free
+    buildCommand: npm install
+    startCommand: npm start
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      - key: DATABASE_URL
+        sync: false
+      - key: SUPABASE_URL
+        sync: false
+      - key: SUPABASE_SERVICE_ROLE_KEY
+        sync: false
+      - key: SUPABASE_STORAGE_BUCKET
+        value: materials
