@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>منصة المعهد الفني للتمريض بأسيوط</title>
+<link rel="stylesheet" href="style.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&display=swap" rel="stylesheet">
+</head>
+<body>
+<header class="masthead">
+  <div class="wrap">
+    <svg class="seal" viewBox="0 0 100 100" aria-hidden="true">
+      <circle cx="50" cy="50" r="47" fill="none" stroke="#c39a2b" stroke-width="3"/>
+      <circle cx="50" cy="50" r="40" fill="none" stroke="#c39a2b" stroke-width="1"/>
+      <path d="M28 62 L50 72 L72 62 L72 44 L50 52 L28 44 Z" fill="#c39a2b"/>
+      <path d="M50 52 L50 72" stroke="#0b4a45" stroke-width="1.5"/>
+      <rect x="44" y="22" width="12" height="26" rx="2" fill="#f6efdc"/>
+      <rect x="37" y="29" width="26" height="12" rx="2" fill="#f6efdc"/>
+    </svg>
+    <div>
+      <h1>منصة المعهد الفني للتمريض بأسيوط</h1>
+      <p class="sub">المنصة التعليمية الرسمية لطلاب المعهد — محاضرات، ملفات، فيديوهات، وإعلانات</p>
+    </div>
+    <div class="userchip hidden" id="userchip"></div>
+  </div>
+</header>
+
+<main class="wrap" id="app">
+  <!-- شاشة الدخول / التسجيل -->
+  <section id="auth-screen">
+    <div class="authbox">
+      <svg class="seal" viewBox="0 0 100 100" aria-hidden="true" style="width:84px;height:84px">
+        <circle cx="50" cy="50" r="47" fill="none" stroke="#c39a2b" stroke-width="3"/>
+        <circle cx="50" cy="50" r="40" fill="none" stroke="#c39a2b" stroke-width="1"/>
+        <path d="M28 62 L50 72 L72 62 L72 44 L50 52 L28 44 Z" fill="#c39a2b"/>
+        <path d="M50 52 L50 72" stroke="#0b4a45" stroke-width="1.5"/>
+        <rect x="44" y="22" width="12" height="26" rx="2" fill="#c39a2b"/>
+        <rect x="37" y="29" width="26" height="12" rx="2" fill="#c39a2b"/>
+      </svg>
+      <h2 id="auth-title">تسجيل الدخول</h2>
+      <div id="auth-msg"></div>
+      <form id="auth-form">
+        <div id="reg-name-wrap" class="hidden">
+          <label>الاسم بالكامل</label>
+          <input id="f-name" type="text" autocomplete="name">
+        </div>
+        <label>البريد الإلكتروني</label>
+        <input id="f-email" type="email" required autocomplete="email" dir="ltr" style="text-align:right">
+        <label>كلمة المرور</label>
+        <input id="f-password" type="password" required minlength="6" autocomplete="current-password">
+        <div id="reg-role-wrap" class="hidden">
+          <label>نوع الحساب</label>
+          <select id="f-role">
+            <option value="student">طالب</option>
+            <option value="admin">أدمن (معلم / دكتور جامعي)</option>
+          </select>
+        </div>
+        <div id="student-fields" class="hidden">
+          <div class="formrow">
+            <div><label>الفرقة</label>
+              <select id="f-year"><option value="الأولى">الأولى</option><option value="الثانية">الثانية</option></select>
+            </div>
+            <div><label>رقم الجلوس (اختياري)</label><input id="f-seat" type="text"></div>
+          </div>
+        </div>
+        <div id="admin-fields" class="hidden">
+          <label>المادة أو التخصص</label>
+          <input id="f-subject" type="text" placeholder="مثال: تمريض باطني وجراحي">
+        </div>
+        <div style="margin-top:18px"><button class="btn gold" style="width:100%" type="submit" id="auth-submit">دخول</button></div>
+      </form>
+      <p class="switch" id="auth-switch">ليس لديك حساب؟ <button type="button" id="switch-btn">إنشاء حساب جديد</button></p>
+      <p class="switch" style="font-size:12px;color:var(--muted)">أول حساب يُنشأ على المنصة يصبح مالك المنصة تلقائيًا 👑 — وحساب الأدمن يحتاج موافقة المالك قبل الدخول.</p>
+    </div>
+  </section>
+
+  <!-- التطبيق بعد الدخول -->
+  <section id="main-screen" class="hidden">
+    <div id="pending-banner"></div>
+    <div class="stats" id="stats"></div>
+    <nav class="tabs">
+      <button class="tab active" data-tab="home">الرئيسية</button>
+      <button class="tab" data-tab="publish" id="tab-publish">نشر محتوى</button>
+      <button class="tab hidden" data-tab="dashboard" id="tab-dashboard">لوحة التحكم 👑</button>
+    </nav>
+
+    <div id="tab-home">
+      <h2 class="section-title">الإعلانات</h2>
+      <div id="announcements"></div>
+      <div id="announce-form-wrap" class="hidden">
+        <h2 class="section-title">نشر إعلان جديد <span style="font-size:13px;color:var(--muted)">(للمالك فقط)</span></h2>
+        <form id="announce-form">
+          <label>عنوان الإعلان</label><input id="a-title" required>
+          <label>نص الإعلان</label><textarea id="a-body" rows="3" required></textarea>
+          <div style="margin-top:12px"><button class="btn" type="submit">نشر الإعلان</button></div>
+        </form>
+      </div>
+      <h2 class="section-title">المحاضرات والمواد الدراسية</h2>
+      <div class="filters">
+        <select id="filter-year"><option value="">كل الفرق</option><option value="الأولى">الفرقة الأولى</option><option value="الثانية">الفرقة الثانية</option></select>
+        <select id="filter-kind"><option value="">كل الأنواع</option><option value="lecture">محاضرة</option><option value="pdf">PDF</option><option value="word">Word</option><option value="video">فيديو</option><option value="link">رابط</option></select>
+      </div>
+      <div class="grid" id="materials"></div>
+    </div>
+
+    <div id="tab-publish" class="hidden">
+      <h2 class="section-title">نشر محتوى تعليمي</h2>
+      <p style="color:var(--muted)">ارفع محاضرة أو ملف PDF أو مستند Word أو فيديو (حتى 25 ميجا)، أو ضع رابطًا خارجيًا.</p>
+      <form id="material-form" enctype="multipart/form-data">
+        <label>عنوان المحتوى</label><input id="m-title" required>
+        <div class="formrow">
+          <div><label>المادة</label><input id="m-subject" required placeholder="مثال: أساسيات التمريض"></div>
+          <div><label>الفرقة</label><select id="m-year"><option value="الأولى">الأولى</option><option value="الثانية">الثانية</option></select></div>
+        </div>
+        <label>ملف (PDF / Word / فيديو — حتى 25 ميجا)</label>
+        <input id="m-file" type="file" accept=".pdf,.doc,.docx,.mp4,.webm,.mov,.mkv">
+        <label>أو رابط خارجي</label><input id="m-url" type="url" dir="ltr" placeholder="https://...">
+        <div style="margin-top:14px"><button class="btn" type="submit">نشر المحتوى</button></div>
+      </form>
+      <div id="publish-msg"></div>
+    </div>
+
+    <div id="tab-dashboard" class="hidden">
+      <h2 class="section-title">لوحة تحكم المالك 👑</h2>
+      <div id="pending-list"></div>
+      <h2 class="section-title">كل الأعضاء</h2>
+      <div style="overflow-x:auto"><table id="members-table"></table></div>
+      <h2 class="section-title">كل المحتوى المنشور</h2>
+      <div id="dash-materials"></div>
+    </div>
+  </section>
+</main>
+<footer>المعهد الفني للتمريض — أسيوط &nbsp;|&nbsp; المنصة التعليمية الرسمية لطلاب المعهد</footer>
+<script src="app.js"></script>
+</body>
+</html>
