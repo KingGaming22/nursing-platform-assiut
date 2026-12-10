@@ -46,8 +46,32 @@ CREATE TABLE IF NOT EXISTS materials (
   file_path TEXT,   -- المسار داخل حاوية Supabase Storage (مثال: materials/1733...-a1b2c3.pdf)
   file_mime TEXT,
   url TEXT,         -- للروابط الخارجية فقط (kind = 'link')
+  body_text TEXT,   -- نص المحاضرة (kind = 'lecture' بدون ملف أو رابط)
+  status TEXT NOT NULL DEFAULT 'approved' CHECK (status IN ('approved', 'pending_review')),
   author_id INTEGER NOT NULL REFERENCES users (id),
   created_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+
+-- محاولات تسجيل الدخول الفاشلة (حدّ التخمين): سجل واحد لكل IP
+CREATE TABLE IF NOT EXISTS login_attempts (
+  ip TEXT PRIMARY KEY,
+  fails INTEGER NOT NULL DEFAULT 0,
+  first_fail TIMESTAMPTZ,
+  blocked_until TIMESTAMPTZ
+);
+
+-- طلبات استرجاع كلمة المرور (عبر المالك، بدون بريد)
+CREATE TABLE IF NOT EXISTS password_resets (
+  id SERIAL PRIMARY KEY,
+  user_id INTEGER NOT NULL REFERENCES users (id) ON DELETE CASCADE,
+  status TEXT NOT NULL DEFAULT 'pending' CHECK (status IN ('pending', 'done')),
+  created_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+
+-- إعدادات المنصة (مفتاح/قيمة): مثل review_mode = 'on'/'off'
+CREATE TABLE IF NOT EXISTS settings (
+  key TEXT PRIMARY KEY,
+  value TEXT NOT NULL
 );
 
 -- فهارس لتسريع الاستعلامات الشائعة
@@ -57,9 +81,14 @@ CREATE INDEX IF NOT EXISTS idx_sessions_user ON sessions (user_id);
 CREATE INDEX IF NOT EXISTS idx_announcements_created ON announcements (created_at DESC);
 CREATE INDEX IF NOT EXISTS idx_materials_created ON materials (created_at DESC);
 CREATE INDEX IF NOT EXISTS idx_materials_year_kind ON materials (year, kind);
+CREATE INDEX IF NOT EXISTS idx_materials_status ON materials (status);
+CREATE INDEX IF NOT EXISTS idx_password_resets_user_status ON password_resets (user_id, status);
 
 -- حماية إضافية: لا أحد من خارج الخادم يقرأ الجداول (مفتاح Service Role يتجاوز RLS)
 ALTER TABLE users ENABLE ROW LEVEL SECURITY;
 ALTER TABLE sessions ENABLE ROW LEVEL SECURITY;
 ALTER TABLE announcements ENABLE ROW LEVEL SECURITY;
 ALTER TABLE materials ENABLE ROW LEVEL SECURITY;
+ALTER TABLE login_attempts ENABLE ROW LEVEL SECURITY;
+ALTER TABLE password_resets ENABLE ROW LEVEL SECURITY;
+ALTER TABLE settings ENABLE ROW LEVEL SECURITY;
