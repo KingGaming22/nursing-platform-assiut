@@ -1,0 +1,6 @@
+# منصة المعهد الفني للتمريض بأسيوط
+# Public pages may be crawled; /api/ endpoints are application data, not
+# content, so they are disallowed to keep crawlers off the JSON API.
+User-agent: *
+Allow: /
+Disallow: /api/

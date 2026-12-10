@@ -4,6 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>منصة المعهد الفني للتمريض بأسيوط</title>
+<link rel="icon" href="/favicon.ico">
 <link rel="stylesheet" href="style.css">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&display=swap" rel="stylesheet">
@@ -47,9 +48,12 @@
           <input id="f-name" type="text" autocomplete="name">
         </div>
         <label>البريد الإلكتروني</label>
-        <input id="f-email" type="email" required autocomplete="email" dir="ltr" style="text-align:right">
+        <input id="f-email" type="email" required autocomplete="email" dir="ltr" style="text-align:left">
         <label>كلمة المرور</label>
-        <input id="f-password" type="password" required minlength="6" autocomplete="current-password">
+        <div style="display:flex;gap:8px;align-items:center">
+          <input id="f-password" type="password" required minlength="6" autocomplete="current-password" style="flex:1">
+          <button type="button" id="pw-toggle" class="btn ghost small" aria-label="إظهار كلمة المرور" style="flex:0 0 auto">👁️</button>
+        </div>
         <div id="reg-role-wrap" class="hidden">
           <label>نوع الحساب</label>
           <select id="f-role">
@@ -71,6 +75,18 @@
         </div>
         <div style="margin-top:18px"><button class="btn gold" style="width:100%" type="submit" id="auth-submit">دخول</button></div>
       </form>
+      <p class="switch"><button type="button" id="forgot-link" style="background:none;border:none;color:var(--teal-2);font-weight:700;text-decoration:underline;cursor:pointer">نسيت كلمة المرور؟</button></p>
+      <div id="forgot-wrap" class="hidden">
+        <h3 style="text-align:center;color:var(--teal)">إعادة تعيين كلمة المرور</h3>
+        <p style="font-size:13px;color:var(--muted)">لا نرسل بريدًا إلكترونيًا — طلبك يصل إلى مالك المنصة، وهو يعيّن لك كلمة مرور مؤقتة ويبلغك بها.</p>
+        <form id="forgot-form">
+          <label>البريد الإلكتروني</label>
+          <input id="fp-email" type="email" required autocomplete="email" dir="ltr" style="text-align:left">
+          <div style="margin-top:12px"><button class="btn" style="width:100%" type="submit" id="forgot-submit">إرسال طلب إعادة تعيين</button></div>
+        </form>
+        <div id="forgot-msg"></div>
+        <p class="switch"><button type="button" id="forgot-back" style="background:none;border:none;color:var(--teal-2);font-weight:700;text-decoration:underline;cursor:pointer">العودة إلى تسجيل الدخول</button></p>
+      </div>
       <p class="switch" id="auth-switch">ليس لديك حساب؟ <button type="button" id="switch-btn">إنشاء حساب جديد</button></p>
       <p class="switch" style="font-size:12px;color:var(--muted)">أول حساب يُنشأ على المنصة يصبح مالك المنصة تلقائيًا 👑 — وحساب الأدمن يحتاج موافقة المالك قبل الدخول.</p>
     </div>
@@ -84,25 +100,36 @@
       <button class="tab active" data-tab="home">الرئيسية</button>
       <button class="tab" data-tab="publish" id="tab-publish">نشر محتوى</button>
       <button class="tab hidden" data-tab="dashboard" id="tab-dashboard">لوحة التحكم 👑</button>
+      <button class="tab" data-tab="account" id="tab-account-btn">حسابي</button>
     </nav>
 
     <div id="tab-home">
+      <div id="owner-welcome" class="notice hidden">
+        <button type="button" id="owner-welcome-close" class="btn ghost small" aria-label="إغلاق" style="float:left">✕</button>
+        <b>🎉 أهلًا بك يا مالك المنصة!</b> خطواتك التالية: 1) انشر أول إعلان، 2) أضف أول محاضرة أو ملف، 3) وافق على طلبات الأدمن من لوحة التحكم عندما تصل. شارك رابط المنصة مع طلاب المعهد.
+      </div>
       <h2 class="section-title">الإعلانات</h2>
       <div id="announcements"></div>
+      <div id="announcements-count" class="meta"></div>
+      <div style="margin-top:10px"><button type="button" id="more-announcements" class="btn small hidden">عرض المزيد</button></div>
       <div id="announce-form-wrap" class="hidden">
         <h2 class="section-title">نشر إعلان جديد <span style="font-size:13px;color:var(--muted)">(للمالك فقط)</span></h2>
         <form id="announce-form">
           <label>عنوان الإعلان</label><input id="a-title" required>
           <label>نص الإعلان</label><textarea id="a-body" rows="3" required></textarea>
-          <div style="margin-top:12px"><button class="btn" type="submit">نشر الإعلان</button></div>
+          <div style="margin-top:12px"><button class="btn" type="submit" id="announce-submit">نشر الإعلان</button></div>
         </form>
       </div>
       <h2 class="section-title">المحاضرات والمواد الدراسية</h2>
       <div class="filters">
-        <select id="filter-year"><option value="">كل الفرق</option><option value="الأولى">الفرقة الأولى</option><option value="الثانية">الفرقة الثانية</option></select>
+        <input id="filter-q" type="search" placeholder="ابحث بالعنوان أو المادة..." style="min-width:200px">
+        <input id="filter-subject" type="text" placeholder="فلترة بالمادة..." style="min-width:170px">
+        <select id="filter-year"><option value="">كل الفرق</option><option value="الأولى">الفرقة الأولى</option><option value="الثانية">الثانية</option></select>
         <select id="filter-kind"><option value="">كل الأنواع</option><option value="lecture">محاضرة</option><option value="pdf">PDF</option><option value="word">Word</option><option value="video">فيديو</option><option value="link">رابط</option></select>
       </div>
       <div class="grid" id="materials"></div>
+      <div id="materials-count" class="meta" style="margin-top:10px"></div>
+      <div style="margin-top:10px"><button type="button" id="more-materials" class="btn small hidden">عرض المزيد</button></div>
     </div>
 
     <div id="tab-publish" class="hidden">
@@ -116,19 +143,55 @@
         </div>
         <label>ملف (PDF / Word / فيديو — حتى 25 ميجا)</label>
         <input id="m-file" type="file" accept=".pdf,.doc,.docx,.mp4,.webm,.mov,.mkv">
+        <div id="file-info" class="meta"></div>
         <label>أو رابط خارجي</label><input id="m-url" type="url" dir="ltr" placeholder="https://...">
-        <div style="margin-top:14px"><button class="btn" type="submit">نشر المحتوى</button></div>
+        <label>نص المحاضرة (اختياري — إن لم ترفع ملفًا أو رابطًا)</label>
+        <textarea id="m-text" rows="4" placeholder="اكتب نص المحاضرة هنا..."></textarea>
+        <div style="margin-top:14px"><button class="btn" type="submit" id="material-submit">نشر المحتوى</button></div>
       </form>
       <div id="publish-msg"></div>
     </div>
 
     <div id="tab-dashboard" class="hidden">
       <h2 class="section-title">لوحة تحكم المالك 👑</h2>
+      <div id="temp-pass-box"></div>
+      <div class="card" style="margin-bottom:14px">
+        <h3 style="margin-top:0">مراجعة المحتوى قبل النشر</h3>
+        <label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="review-toggle" style="width:auto"> تفعيل المراجعة قبل النشر</label>
+        <p style="color:var(--muted);font-size:14px;margin-bottom:0">عند التفعيل: المواد التي ينشرها الأدمن تبقى مخفية (قيد المراجعة) حتى توافق عليها أنت. الافتراضي: مغلق — النشر فوري.</p>
+      </div>
       <div id="pending-list"></div>
+      <h2 class="section-title">مواد قيد المراجعة</h2>
+      <div id="pending-review-list"></div>
+      <h2 class="section-title">طلبات إعادة تعيين كلمة المرور</h2>
+      <div id="reset-requests-list"></div>
       <h2 class="section-title">كل الأعضاء</h2>
       <div style="overflow-x:auto"><table id="members-table"></table></div>
       <h2 class="section-title">كل المحتوى المنشور</h2>
       <div id="dash-materials"></div>
+    </div>
+
+    <div id="tab-account" class="hidden">
+      <h2 class="section-title">حسابي</h2>
+      <div class="card" style="margin-bottom:14px">
+        <p>الاسم: <b id="acc-name-display"></b></p>
+        <p>البريد: <b id="acc-email-display" dir="ltr"></b></p>
+        <p>الدور: <b id="acc-role-display"></b></p>
+      </div>
+      <h3>تغيير الاسم</h3>
+      <form id="account-name-form">
+        <label>الاسم الجديد</label><input id="acc-new-name" required>
+        <div style="margin-top:12px"><button class="btn" type="submit" id="account-name-submit">حفظ الاسم</button></div>
+      </form>
+      <div id="account-name-msg"></div>
+      <h3>تغيير كلمة المرور</h3>
+      <form id="account-pass-form">
+        <label>كلمة المرور الحالية</label><input id="acc-current-pass" type="password" required autocomplete="current-password">
+        <label>كلمة المرور الجديدة</label><input id="acc-new-pass" type="password" required minlength="6" autocomplete="new-password">
+        <label>تأكيد كلمة المرور الجديدة</label><input id="acc-confirm-pass" type="password" required minlength="6" autocomplete="new-password">
+        <div style="margin-top:12px"><button class="btn" type="submit" id="account-pass-submit">حفظ كلمة المرور</button></div>
+      </form>
+      <div id="account-pass-msg"></div>
     </div>
   </section>
 </main>

@@ -5,7 +5,7 @@
 }
 *{box-sizing:border-box}
 html{direction:rtl}
-body{margin:0;font-family:"Segoe UI",Tahoma,Arial,sans-serif;background:var(--paper);color:var(--ink);line-height:1.7}
+body{margin:0;font-family:"Segoe UI",Tahoma,Arial,sans-serif;background:var(--paper);color:var(--ink);line-height:1.7;overflow-x:hidden}
 h1,h2,h3,.serif{font-family:"Amiri","Traditional Arabic",serif}
 a{color:var(--teal-2)}
 button{font-family:inherit;cursor:pointer}
@@ -14,13 +14,21 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--gold);border-col
 label{display:block;font-weight:600;margin:12px 0 4px;font-size:14px}
 .hidden{display:none!important}
 
+/* الفيديو داخل البطاقات: بعرض البطاقة ولا يخرج عنها أبدًا */
+video{width:100%;height:auto;max-width:100%;display:block;border-radius:8px;background:#000}
+
+/* كسر الروابط والبريد الطويل حتى لا يدفع المحتوى خارج الشاشة */
+.meta,.announce p,.announce h3,.card p,.card h3,td,th,.card a,.announce a{overflow-wrap:anywhere;word-break:break-word}
+
 /* الشريط العلوي */
 .masthead{background:linear-gradient(180deg,var(--teal),#093c38);color:#f6efdc;padding:18px 0 14px;border-bottom:4px solid var(--gold)}
-.masthead .wrap{max-width:1020px;margin:0 auto;padding:0 16px;display:flex;align-items:center;gap:16px}
+.masthead .wrap{max-width:1020px;margin:0 auto;padding:0 16px;display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.masthead .wrap>div{min-width:0}
+.masthead .wrap>div:not(.userchip){flex:1 1 180px}
 .seal{flex:0 0 auto;width:74px;height:74px}
-.masthead h1{margin:0;font-size:26px;line-height:1.3}
+.masthead h1{margin:0;font-size:26px;line-height:1.3;overflow-wrap:anywhere}
 .masthead .sub{margin:2px 0 0;font-size:13px;color:#cfe0d8}
-.userchip{margin-inline-start:auto;text-align:left;font-size:13px}
+.userchip{margin-inline-start:auto;text-align:left;font-size:13px;min-width:0;overflow-wrap:anywhere}
 .userchip .name{font-weight:700;font-size:15px}
 .crown{color:var(--gold);font-weight:700}
 .badge{display:inline-block;background:var(--gold);color:#231a05;border-radius:20px;padding:1px 10px;font-size:12px;font-weight:700}
@@ -43,12 +51,13 @@ label{display:block;font-weight:600;margin:12px 0 4px;font-size:14px}
 .stat.alert b{color:var(--red)}
 
 /* تبويبات بخط سفلي */
-.tabs{display:flex;gap:4px;border-bottom:2px solid var(--line);margin:18px 0 20px;overflow-x:auto}
-.tab{background:none;border:none;padding:10px 16px;font-size:16px;font-weight:700;color:var(--muted);border-bottom:3px solid transparent;margin-bottom:-2px;white-space:nowrap}
+.tabs{display:flex;gap:4px;border-bottom:2px solid var(--line);margin:18px 0 20px;overflow-x:auto;scrollbar-width:thin;-webkit-overflow-scrolling:touch}
+.tab{background:none;border:none;padding:10px 16px;font-size:16px;font-weight:700;color:var(--muted);border-bottom:3px solid transparent;margin-bottom:-2px;white-space:nowrap;flex:0 0 auto}
 .tab.active{color:var(--teal);border-bottom-color:var(--gold)}
 
 /* بطاقات الإعلانات بكتلة تاريخ */
 .announce{display:flex;gap:14px;background:var(--card);border:1px solid var(--line);border-inline-start:4px solid var(--gold);border-radius:10px;padding:14px 16px;margin-bottom:12px}
+.announce>div{min-width:0}
 .dateblock{flex:0 0 62px;text-align:center;background:var(--teal);color:#fff;border-radius:8px;padding:8px 4px;height:fit-content}
 .dateblock b{display:block;font-size:22px;line-height:1}
 .dateblock span{font-size:12px}
@@ -58,7 +67,7 @@ label{display:block;font-weight:600;margin:12px 0 4px;font-size:14px}
 
 /* بطاقات المواد */
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:14px}
-.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px;min-width:0}
 .card h3{margin:0 0 6px}
 .tag{display:inline-block;background:var(--teal-soft);color:var(--teal);border-radius:6px;padding:1px 8px;font-size:12px;font-weight:700;margin-inline-end:6px}
 .card .actions{margin-top:10px;display:flex;gap:8px;flex-wrap:wrap}
@@ -72,6 +81,8 @@ label{display:block;font-weight:600;margin:12px 0 4px;font-size:14px}
 table{width:100%;border-collapse:collapse;background:var(--card);font-size:14px}
 th,td{border-bottom:1px solid var(--line);padding:9px 10px;text-align:right}
 th{background:var(--teal-soft);color:var(--teal)}
+/* غلاف جدول الأعضاء: تمرير أفقي داخلي فقط، والصفحة نفسها لا تتحرك أفقيًا */
+#tab-dashboard>div{overflow-x:auto;-webkit-overflow-scrolling:touch;max-width:100%}
 .section-title{font-size:22px;color:var(--teal);border-bottom:2px solid var(--gold);padding-bottom:6px;margin:26px 0 14px}
 .authbox{max-width:480px;margin:40px auto;background:var(--card);border:1px solid var(--line);border-top:5px solid var(--gold);border-radius:12px;padding:26px 28px}
 .authbox h2{text-align:center;color:var(--teal);margin-top:0}
@@ -79,12 +90,72 @@ th{background:var(--teal-soft);color:var(--teal)}
 .switch{text-align:center;margin-top:14px;font-size:14px}
 .switch button{background:none;border:none;color:var(--teal-2);font-weight:700;text-decoration:underline}
 .formrow{display:flex;gap:10px}
-.formrow>div{flex:1}
+.formrow>div{flex:1;min-width:0}
 footer{text-align:center;color:var(--muted);font-size:13px;padding:26px 0 34px;border-top:1px solid var(--line);margin-top:30px}
+
+/* ===== الأجهزة اللوحية (حتى 768px) ===== */
+@media(max-width:768px){
+  .masthead h1{font-size:22px}
+  .seal{width:64px;height:64px}
+  .grid{grid-template-columns:repeat(auto-fill,minmax(240px,1fr))}
+  .authbox{padding:24px 22px}
+  .stat{min-width:100px}
+  .stat b{font-size:26px}
+}
+
+/* ===== الهواتف (حتى 640px) ===== */
 @media(max-width:640px){
+  /* الهيدر: الشعار والعنوان في صف، وبطاقة المستخدم في صف مستقل بعرض كامل */
+  .masthead{padding:14px 0 12px}
+  .masthead .wrap{gap:12px}
   .masthead h1{font-size:20px}
-  .seal{width:56px;height:56px}
-  .stat{min-width:90px}
+  .masthead .sub{font-size:12px}
+  .seal{width:52px;height:52px}
+  .userchip{flex:1 1 100%;margin-inline-start:0;text-align:right;border-top:1px solid rgba(246,239,220,.25);padding-top:10px}
+  .userchip .name{font-size:14px}
+
+  /* الإحصائيات: شبكة عمودين بدل الشريط المضغوط */
+  .stats{display:grid;grid-template-columns:1fr 1fr}
+  .stat{min-width:0;border-inline-end:none;border-bottom:1px solid var(--line)}
+  .stat:nth-child(odd){border-inline-end:1px solid var(--line)}
+  .stat:last-child{border-bottom:none}
   .stat b{font-size:24px}
+
+  /* الفلاتر: تكديس عمودي بعرض كامل */
+  .filters{flex-direction:column}
+  .filters select,.filters input{width:100%;min-width:0}
+
+  /* بطاقات المواد: عمود واحد */
+  .grid{grid-template-columns:1fr}
+  .card{padding:14px}
+
+  /* الإعلانات: كتلة التاريخ أصغر والنص يلتف */
+  .announce{gap:10px;padding:12px}
+  .dateblock{flex-basis:52px;padding:6px 2px}
+  .dateblock b{font-size:18px}
+  .dateblock span{font-size:11px}
+
+  /* جدول الأعضاء: خط أصغر وحشو أقل، مع حد أدنى للعرض فيتمرير داخل الغلاف فقط */
+  #members-table{min-width:560px;font-size:13px}
+  #members-table th,#members-table td{padding:7px 8px}
+
+  /* النماذج: بعرض كامل وحشو أقل */
   .formrow{flex-direction:column}
+  .authbox{margin:24px auto;padding:20px 16px}
+  .section-title{font-size:20px}
+  .notice{padding:12px}
+
+  /* منع تكبير iOS التلقائي عند التركيز على الحقول */
+  input,select,textarea{font-size:16px}
+
+  /* أهداف لمس 44px على الشاشات الصغيرة */
+  .btn{min-height:44px}
+  .tab{min-height:44px;padding:12px 14px}
+  .switch button{min-height:44px}
+}
+
+/* ===== أهداف لمس 44px على شاشات اللمس مهما كان العرض ===== */
+@media(pointer:coarse){
+  .btn,.tab,input,select,textarea{min-height:44px}
+  .tab{display:inline-flex;align-items:center}
 }
