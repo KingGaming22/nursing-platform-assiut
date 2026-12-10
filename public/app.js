@@ -149,14 +149,31 @@ $('#announce-form').onsubmit = async e => {
 };
 $('#material-form').onsubmit = async e => {
   e.preventDefault();
-  const fd = new FormData();
-  fd.append('title', $('#m-title').value); fd.append('subject', $('#m-subject').value);
-  fd.append('year', $('#m-year').value); fd.append('url', $('#m-url').value);
-  const f = $('#m-file').files[0]; if (f) fd.append('file', f);
+  const title = $('#m-title').value, subject = $('#m-subject').value,
+    year = $('#m-year').value, url = $('#m-url').value;
+  const f = $('#m-file').files[0];
   try {
-    const r = await fetch('/api/materials', { method: 'POST', body: fd });
-    const j = await r.json();
-    if (!r.ok) throw new Error(j.error || 'فشل النشر');
+    if (f && f.size > 4 * 1024 * 1024) {
+      // ملف كبير (فوق 4 ميجا): Vercel يحدّ جسم الطلب للدالة serverless بـ 4.5 ميجا،
+      // لذلك يُرفع الملف مباشرة إلى Supabase Storage برابط موقّع،
+      // ثم يُرسل مساره فقط إلى الخادم لحفظ السجل.
+      msg($('#publish-msg'), 'جارٍ رفع الملف الكبير مباشرة إلى التخزين...');
+      const u = await api('/api/materials/upload-url', { method: 'POST',
+        body: JSON.stringify({ fileName: f.name, fileMime: f.type }) });
+      const up = await fetch(u.uploadUrl, { method: 'PUT', body: f,
+        headers: { 'Content-Type': f.type || 'application/octet-stream' } });
+      if (!up.ok) throw new Error('فشل رفع الملف');
+      await api('/api/materials', { method: 'POST', body: JSON.stringify({
+        title, subject, year, url, filePath: u.path, fileName: u.fileName, fileMime: u.fileMime || f.type }) });
+    } else {
+      const fd = new FormData();
+      fd.append('title', title); fd.append('subject', subject);
+      fd.append('year', year); fd.append('url', url);
+      if (f) fd.append('file', f);
+      const r = await fetch('/api/materials', { method: 'POST', body: fd });
+      const j = await r.json();
+      if (!r.ok) throw new Error(j.error || 'فشل النشر');
+    }
     msg($('#publish-msg'), 'تم نشر المحتوى بنجاح ✅'); e.target.reset(); loadHome();
   } catch (err) { msg($('#publish-msg'), err.message, true); }
 };
