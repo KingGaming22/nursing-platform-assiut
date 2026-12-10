@@ -50,10 +50,23 @@ video{width:100%;height:auto;max-width:100%;display:block;border-radius:8px;back
 .stat span{font-size:13px;color:var(--muted)}
 .stat.alert b{color:var(--red)}
 
-/* تبويبات بخط سفلي */
-.tabs{display:flex;gap:4px;border-bottom:2px solid var(--line);margin:18px 0 20px;overflow-x:auto;scrollbar-width:thin;-webkit-overflow-scrolling:touch}
-.tab{background:none;border:none;padding:10px 16px;font-size:16px;font-weight:700;color:var(--muted);border-bottom:3px solid transparent;margin-bottom:-2px;white-space:nowrap;flex:0 0 auto}
-.tab.active{color:var(--teal);border-bottom-color:var(--gold)}
+/* زر القائمة (☰) — ظاهر دائمًا أعلى الشاشة في الهيدر */
+.menu-btn{flex:0 0 auto;width:44px;height:44px;min-height:44px;background:transparent;border:2px solid var(--gold);color:#f6efdc;border-radius:10px;font-size:22px;line-height:1;padding:0}
+.menu-btn:hover{background:rgba(195,154,43,.2)}
+
+/* القائمة الجانبية — تنزلق من اليمين (بداية الصفحة في RTL) */
+.drawer{position:fixed;top:0;right:0;height:100vh;height:100dvh;width:min(320px,85vw);background:var(--card);z-index:1000;transform:translateX(105%);transition:transform .25s ease;box-shadow:-4px 0 18px rgba(0,0,0,.3);display:flex;flex-direction:column}
+.drawer.open{transform:translateX(0)}
+.drawer-overlay{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:999}
+.drawer-head{display:flex;justify-content:space-between;align-items:center;padding:14px 16px;border-bottom:2px solid var(--gold)}
+.drawer-title{font-family:"Amiri",serif;font-size:22px;font-weight:700;color:var(--teal)}
+.drawer-close{width:44px;height:44px;min-height:44px;background:transparent;border:1px solid var(--teal);color:var(--teal);border-radius:8px;font-size:18px;padding:0}
+.drawer-nav{flex:1;overflow-y:auto;padding:8px 0}
+.menu-item{display:flex;align-items:center;gap:10px;width:100%;min-height:48px;padding:14px 18px;background:none;border:none;border-bottom:1px solid var(--line);font-size:16px;font-weight:700;color:var(--ink);text-align:right}
+.menu-item:hover{background:var(--teal-soft)}
+.menu-item.active{background:var(--teal-soft);color:var(--teal);border-inline-start:4px solid var(--gold)}
+.menu-item .badge{margin-inline-start:auto}
+.drawer-foot{padding:12px 16px;border-top:1px solid var(--line);font-size:12px;color:var(--muted);text-align:center}
 
 /* بطاقات الإعلانات بكتلة تاريخ */
 .announce{display:flex;gap:14px;background:var(--card);border:1px solid var(--line);border-inline-start:4px solid var(--gold);border-radius:10px;padding:14px 16px;margin-bottom:12px}
@@ -82,7 +95,7 @@ table{width:100%;border-collapse:collapse;background:var(--card);font-size:14px}
 th,td{border-bottom:1px solid var(--line);padding:9px 10px;text-align:right}
 th{background:var(--teal-soft);color:var(--teal)}
 /* غلاف جدول الأعضاء: تمرير أفقي داخلي فقط، والصفحة نفسها لا تتحرك أفقيًا */
-#tab-dashboard>div{overflow-x:auto;-webkit-overflow-scrolling:touch;max-width:100%}
+#section-dashboard>div{overflow-x:auto;-webkit-overflow-scrolling:touch;max-width:100%}
 .section-title{font-size:22px;color:var(--teal);border-bottom:2px solid var(--gold);padding-bottom:6px;margin:26px 0 14px}
 .authbox{max-width:480px;margin:40px auto;background:var(--card);border:1px solid var(--line);border-top:5px solid var(--gold);border-radius:12px;padding:26px 28px}
 .authbox h2{text-align:center;color:var(--teal);margin-top:0}
@@ -150,12 +163,12 @@ footer{text-align:center;color:var(--muted);font-size:13px;padding:26px 0 34px;b
 
   /* أهداف لمس 44px على الشاشات الصغيرة */
   .btn{min-height:44px}
-  .tab{min-height:44px;padding:12px 14px}
+  .menu-item{min-height:48px}
   .switch button{min-height:44px}
 }
 
 /* ===== أهداف لمس 44px على شاشات اللمس مهما كان العرض ===== */
 @media(pointer:coarse){
-  .btn,.tab,input,select,textarea{min-height:44px}
-  .tab{display:inline-flex;align-items:center}
+  .btn,.menu-item,input,select,textarea{min-height:44px}
+  .menu-item{display:flex;align-items:center}
 }
