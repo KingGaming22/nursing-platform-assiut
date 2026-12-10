@@ -10,8 +10,27 @@
 <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&display=swap" rel="stylesheet">
 </head>
 <body>
+<!-- القائمة الجانبية (☰) — تنزلق من اليمين لأن الواجهة عربية RTL -->
+<div id="drawer-overlay" class="drawer-overlay hidden"></div>
+<aside id="drawer" class="drawer" aria-label="قائمة التنقل">
+  <div class="drawer-head">
+    <span class="drawer-title">القائمة</span>
+    <button id="drawer-close" class="drawer-close" aria-label="إغلاق القائمة">✕</button>
+  </div>
+  <nav class="drawer-nav">
+    <button class="menu-item active" data-tab="home" id="menu-home">🏠 الرئيسية</button>
+    <button class="menu-item hidden" data-tab="publish" id="menu-publish">📝 نشر محتوى</button>
+    <button class="menu-item hidden" data-tab="dashboard" id="menu-dashboard">👑 لوحة التحكم <span class="badge pending hidden" id="dash-badge"></span></button>
+    <button class="menu-item hidden" data-tab="account" id="menu-account">👤 حسابي</button>
+    <button class="menu-item" id="menu-login">🔑 تسجيل الدخول</button>
+    <button class="menu-item hidden" id="menu-logout">🚪 تسجيل الخروج</button>
+  </nav>
+  <div class="drawer-foot">المعهد الفني للتمريض — أسيوط</div>
+</aside>
+
 <header class="masthead">
   <div class="wrap">
+    <button id="menu-btn" class="menu-btn" aria-label="فتح القائمة" aria-expanded="false" aria-controls="drawer">☰</button>
     <svg class="seal" viewBox="0 0 100 100" aria-hidden="true">
       <circle cx="50" cy="50" r="47" fill="none" stroke="#c39a2b" stroke-width="3"/>
       <circle cx="50" cy="50" r="40" fill="none" stroke="#c39a2b" stroke-width="1"/>
@@ -96,14 +115,8 @@
   <section id="main-screen" class="hidden">
     <div id="pending-banner"></div>
     <div class="stats" id="stats"></div>
-    <nav class="tabs">
-      <button class="tab active" data-tab="home">الرئيسية</button>
-      <button class="tab" data-tab="publish" id="tab-publish">نشر محتوى</button>
-      <button class="tab hidden" data-tab="dashboard" id="tab-dashboard">لوحة التحكم 👑</button>
-      <button class="tab" data-tab="account" id="tab-account-btn">حسابي</button>
-    </nav>
 
-    <div id="tab-home">
+    <div id="section-home">
       <div id="owner-welcome" class="notice hidden">
         <button type="button" id="owner-welcome-close" class="btn ghost small" aria-label="إغلاق" style="float:left">✕</button>
         <b>🎉 أهلًا بك يا مالك المنصة!</b> خطواتك التالية: 1) انشر أول إعلان، 2) أضف أول محاضرة أو ملف، 3) وافق على طلبات الأدمن من لوحة التحكم عندما تصل. شارك رابط المنصة مع طلاب المعهد.
@@ -132,7 +145,7 @@
       <div style="margin-top:10px"><button type="button" id="more-materials" class="btn small hidden">عرض المزيد</button></div>
     </div>
 
-    <div id="tab-publish" class="hidden">
+    <div id="section-publish" class="hidden">
       <h2 class="section-title">نشر محتوى تعليمي</h2>
       <p style="color:var(--muted)">ارفع محاضرة أو ملف PDF أو مستند Word أو فيديو (حتى 25 ميجا)، أو ضع رابطًا خارجيًا.</p>
       <form id="material-form" enctype="multipart/form-data">
@@ -152,7 +165,7 @@
       <div id="publish-msg"></div>
     </div>
 
-    <div id="tab-dashboard" class="hidden">
+    <div id="section-dashboard" class="hidden">
       <h2 class="section-title">لوحة تحكم المالك 👑</h2>
       <div id="temp-pass-box"></div>
       <div class="card" style="margin-bottom:14px">
@@ -171,7 +184,7 @@
       <div id="dash-materials"></div>
     </div>
 
-    <div id="tab-account" class="hidden">
+    <div id="section-account" class="hidden">
       <h2 class="section-title">حسابي</h2>
       <div class="card" style="margin-bottom:14px">
         <p>الاسم: <b id="acc-name-display"></b></p>
