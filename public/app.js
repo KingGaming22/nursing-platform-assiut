@@ -28,6 +28,8 @@ function showLoginScreen(message) {
   $('#main-screen').classList.add('hidden');
   $('#auth-screen').classList.remove('hidden');
   $('#userchip').classList.add('hidden');
+  closeDrawer();
+  syncDrawerAuth();
   setMode('login');
   if (message) msg($('#auth-msg'), message, true);
 }
@@ -46,6 +48,49 @@ function msg(el, text, red) {
   if (!el) return;
   el.innerHTML = text ? `<div class="notice${red ? ' red' : ''}">${esc(text)}</div>` : '';
 }
+
+// ---- القائمة الجانبية (☰) — تنزلق من اليمين (RTL) ----
+function openDrawer() {
+  $('#drawer').classList.add('open');
+  $('#drawer-overlay').classList.remove('hidden');
+  $('#menu-btn').setAttribute('aria-expanded', 'true');
+}
+function closeDrawer() {
+  const d = $('#drawer');
+  if (!d) return;
+  d.classList.remove('open');
+  $('#drawer-overlay').classList.add('hidden');
+  $('#menu-btn').setAttribute('aria-expanded', 'false');
+}
+// إظهار / إخفاء عناصر القائمة حسب حالة الدخول والدور
+function syncDrawerAuth() {
+  const loggedIn = !!ME;
+  $('#menu-publish').classList.toggle('hidden', !(loggedIn && (ME.role === 'owner' || ME.role === 'admin')));
+  $('#menu-dashboard').classList.toggle('hidden', !(loggedIn && ME.role === 'owner'));
+  $('#menu-account').classList.toggle('hidden', !loggedIn);
+  $('#menu-logout').classList.toggle('hidden', !loggedIn);
+  $('#menu-login').classList.toggle('hidden', loggedIn);
+}
+// الانتقال بين الأقسام: إظهار القسم المطلوب فقط، وتحديث التمييز في القائمة، وإغلاق الدرج
+function showTab(k) {
+  ['home', 'publish', 'dashboard', 'account'].forEach(key => $(`#section-${key}`).classList.toggle('hidden', key !== k));
+  document.querySelectorAll('.menu-item[data-tab]').forEach(it => it.classList.toggle('active', it.dataset.tab === k));
+  closeDrawer();
+}
+async function doLogout() {
+  try { await api('/api/logout', { method: 'POST' }); } catch {}
+  location.reload();
+}
+$('#menu-btn').onclick = () => $('#drawer').classList.contains('open') ? closeDrawer() : openDrawer();
+$('#drawer-close').onclick = closeDrawer;
+$('#drawer-overlay').onclick = closeDrawer;
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeDrawer(); });
+document.querySelectorAll('.menu-item[data-tab]').forEach(it => it.onclick = () => {
+  if (!ME) { closeDrawer(); return; } // قبل الدخول: القائمة تعرض الرئيسية فقط، وإغلاق الدرج يكفي
+  showTab(it.dataset.tab);
+});
+$('#menu-login').onclick = () => { closeDrawer(); const em = $('#f-email'); if (em) em.focus(); };
+$('#menu-logout').onclick = doLogout;
 
 // ---- شاشة الدخول / التسجيل ----
 function setMode(m) {
@@ -133,8 +178,9 @@ function roleLabel(u) {
 }
 function updateDashboardBadge() {
   const n = HOME?.counts?.pendingAdmins ?? HOME?.pendingAdmins?.length ?? 0;
-  const tab = $('#tab-dashboard');
-  tab.textContent = n > 0 ? `لوحة التحكم 👑 (${n})` : 'لوحة التحكم 👑';
+  const badge = $('#dash-badge');
+  badge.textContent = n > 0 ? String(n) : '';
+  badge.classList.toggle('hidden', n <= 0);
 }
 async function enterApp() {
   $('#auth-screen').classList.add('hidden');
@@ -144,12 +190,11 @@ async function enterApp() {
   chip.innerHTML = `<div class="name">${esc(ME.name)} ${ME.role === 'owner' ? '<span class="crown">👑</span>' : ''}</div>
     <div><span class="badge">${roleLabel(ME)}</span> ${esc(ME.year ? 'الفرقة ' + ME.year : ME.subject || '')}</div>
     <div><button class="btn ghost small" id="logout-btn" style="margin-top:6px">تسجيل الخروج</button></div>`;
-  $('#logout-btn').onclick = async () => { try { await api('/api/logout', { method: 'POST' }); } catch {} location.reload(); };
-  $('#tab-dashboard').classList.toggle('hidden', ME.role !== 'owner');
+  $('#logout-btn').onclick = doLogout;
   $('#announce-form-wrap').classList.toggle('hidden', ME.role !== 'owner');
-  $('#tab-publish').classList.toggle('hidden', !(ME.role === 'owner' || ME.role === 'admin'));
-  // تبويب «حسابي» ظاهر لكل من سجّل دخوله
-  $('#tab-account-btn').classList.remove('hidden');
+  syncDrawerAuth();
+  // القسم الافتراضي بعد الدخول: الرئيسية (يعيد ضبط أي قسم كان مفتوحًا قبل تسجيل الخروج)
+  showTab('home');
   try { await loadHome(true); } catch (err) {
     // loadHome يعرض رسالة خطأ في منطقة الإحصائيات بدل الشاشة الفارغة
     if (ME) msg($('#auth-msg'), err.message, true);
@@ -502,12 +547,8 @@ $('#account-pass-form').onsubmit = async e => {
   finally { restoreBusy(btn); }
 };
 
-// التبويبات
-document.querySelectorAll('.tab').forEach(t => t.onclick = () => {
-  document.querySelectorAll('.tab').forEach(x => x.classList.remove('active'));
-  t.classList.add('active');
-  ['home', 'publish', 'dashboard', 'account'].forEach(k => $(`#tab-${k}`).classList.toggle('hidden', t.dataset.tab !== k));
-});
+// دخول تلقائي إن كانت الجلسة محفوظة
+syncDrawerAuth();
 
 // تسخين خفيف لدالة Vercel قبل أول ضغطة دخول (fire-and-forget)
 fetch('/health').catch(() => {});
